@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShortSpecs — Chart Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Left Panel ─────────────────────────────── */
+    #panel {
+      width: 440px;
+      min-width: 440px;
+      background: #fff;
+      border-right: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #panel-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid #eee;
+    }
+    #panel-header h1 { font-size: 18px; font-weight: 700; }
+    #panel-header p  { font-size: 12px; color: #888; margin-top: 3px; }
+    #panel-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+    #panel-footer {
+      padding: 14px 16px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ── Section label ───────────────────────────── */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #aaa;
+      letter-spacing: 1px;
+      margin: 14px 0 6px;
+    }
+
+    /* ── Chart title ─────────────────────────────── */
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #1a73e8; }
+
+    /* ── Slot card ───────────────────────────────── */
+    .slot {
+      border: 1.5px solid #eee;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .slot-header {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 8px;
+      background: #fafafa;
+    }
+    .slot-num {
+      width: 22px; height: 22px;
+      background: #e0e0e0;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: #666;
+    }
+    .slot.active .slot-num { background: #1a73e8; color: #fff; }
+    .car-select {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+      cursor: pointer;
+    }
+    .car-select:focus { border-color: #1a73e8; }
+    .clear-slot {
+      background: none; border: none;
+      color: #bbb; font-size: 16px;
+      cursor: pointer; padding: 0 4px;
+      flex-shrink: 0;
+    }
+    .clear-slot:hover { color: #e04040; }
+
+    /* ── Slot body (trims + car config) ─────────── */
+    .slot-body {
+      display: none;
+      padding: 10px 12px 12px;
+      border-top: 1px solid #eee;
+    }
+    .slot.active .slot-body { display: block; }
+
+    /* ── Car-level config row ────────────────────── */
+    .car-config {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #eee;
+    }
+    .car-config label { font-size: 11px; color: #888; }
+    .car-config input, .car-config select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+    .cfg-group { flex: 1; }
+
+    /* ── Trim list ───────────────────────────────── */
+    .trim-list-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .trim-item {
+      border: 1px solid #eee;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+    .trim-header {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .trim-header input[type="checkbox"] {
+      width: 15px; height: 15px;
+      accent-color: #1a73e8;
+      flex-shrink: 0;
+    }
+    .trim-name { flex: 1; font-size: 12px; font-weight: 600; }
+    .trim-price { font-size: 11px; color: #888; }
+
+    /* ── Spec sub-checkboxes ─────────────────────── */
+    .trim-specs {
+      display: none;
+      padding: 6px 10px 8px 33px;
+      background: #f8f8f8;
+      border-top: 1px solid #eee;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .trim-item.checked .trim-specs { display: flex; }
+    .spec-check-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #555;
+      cursor: pointer;
+    }
+    .spec-check-label input {
+      width: 13px; height: 13px;
+      accent-color: #1a73e8;
+    }
+
+    /* ── Trim editable inputs ────────────────────── */
+    .trim-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-top: 8px;
+      margin-top: 6px;
+      border-top: 1px dashed #e0e0e0;
+      width: 100%;
+    }
+    .trim-input-group label {
+      font-size: 10px;
+      color: #888;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .trim-input-group input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+      background: #fff;
+    }
+    .trim-input-group input:focus { border-color: #1a73e8; }
+
+    /* ── Buttons ─────────────────────────────────── */
+    button {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #btn-render { background: #1a73e8; color: #fff; }
+    #btn-render:hover { background: #1558b0; }
+    #btn-render:disabled { background: #aaa; cursor: not-allowed; }
+    #btn-download { background: #f0f2f5; color: #333; }
+    #btn-download:hover { background: #e0e3e8; }
+    #btn-download:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Preview ─────────────────────────────────── */
+    #preview-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 28px;
+      overflow: auto;
+      background: #e8eaed;
+    }
+    #preview-placeholder { text-align: center; color: #aaa; padding-top: 80px; }
+    #preview-placeholder p { font-size: 14px; }
+    #preview-img { display: none; max-width: 100%; border-radius: 10px; box-shadow: 0 6px 32px rgba(0,0,0,0.14); }
+    #spinner { display: none; font-size: 13px; color: #888; padding-top: 80px; }
+    #status-msg { margin-top: 10px; font-size: 12px; color: #666; }
+  </style>
+</head>
+<body>
+
+<!-- ── Left Panel ──────────────────────────────────── -->
+<div id="panel">
+  <div id="panel-header">
+    <h1>ShortSpecs</h1>
+    <p>Select up to 5 vehicles, choose trims and visible specs</p>
+  </div>
+
+  <div id="panel-body">
+    <div class="section-label">Chart Title</div>
+    <input type="text" id="chart-title" value="C-SUV EV PREMIUM 2026">
+
+    <div class="section-label">Vehicles</div>
+
+    <!-- 5 vehicle slots -->
+    {% for slot_i in range(5) %}
+    <div class="slot" id="slot-{{ slot_i }}">
+      <div class="slot-header">
+        <span class="slot-num">{{ slot_i + 1 }}</span>
+        <select class="car-select" onchange="onCarSelect({{ slot_i }}, this.value)">
+          <option value="">— Select vehicle —</option>
+          {% for v in vehicles %}
+          <option value="{{ v.id }}">{{ v.brand }} {{ v.model }}</option>
+          {% endfor %}
+        </select>
+        <button class="clear-slot" onclick="clearSlot({{ slot_i }})" title="Clear">✕</button>
+      </div>
+      <div class="slot-body">
+        <!-- Trim list (populated by JS) -->
+        <div class="trim-list-label">Trims</div>
+        <div class="trim-list" id="trimlist-{{ slot_i }}"></div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <div id="panel-footer">
+    <button id="btn-render" onclick="renderChart()">Generate Chart</button>
+    <button id="btn-download" disabled onclick="downloadChart()">Download</button>
+  </div>
+</div>
+
+<!-- ── Preview ─────────────────────────────────────── -->
+<div id="preview-area">
+  <div id="preview-placeholder">
+    <p>Select vehicles and click <strong>Generate Chart</strong></p>
+  </div>
+  <p id="spinner">⏳ Rendering…</p>
+  <img id="preview-img" alt="Generated chart">
+  <p id="status-msg"></p>
+</div>
+
+
+<script>
+const vehicleData = {{ vehicles | tojson }};
+
+// ── Car selected ─────────────────────────────────────
+function onCarSelect(slotIdx, vehicleId) {
+  const slot  = document.getElementById(`slot-${slotIdx}`);
+  const tlist = document.getElementById(`trimlist-${slotIdx}`);
+
+  if (!vehicleId) { clearSlot(slotIdx); return; }
+
+  const v = vehicleData.find(x => x.id === vehicleId);
+  if (!v) return;
+
+  slot.classList.add('active');
+
+  // Build trim list
+  tlist.innerHTML = '';
+  v.trims.forEach((t, i) => {
+    const item = document.createElement('div');
+    item.className = 'trim-item';
+    item.dataset.trimIdx = i;
+
+    const price = t.price.toLocaleString();
+    item.innerHTML = `
+      <div class="trim-header" onclick="toggleTrim(this)">
+        <input type="checkbox" class="trim-chk" data-slot="${slotIdx}" data-trim="${i}"
+               onchange="onTrimCheck(this)" onclick="event.stopPropagation()">
+        <span class="trim-name">${t.name.toUpperCase()}</span>
+        <span class="trim-price">${price}</span>
+      </div>
+      <div class="trim-specs">
+        <label class="spec-check-label">
+          <input type="checkbox" class="spec-chk" data-spec="range" checked> Range
+        </label>
+        <label class="spec-check-label">
+          <input type="checkbox" class="spec-chk" data-spec="battery" checked> Battery
+        </label>
+        <label class="spec-check-label">
+          <input type="checkbox" class="spec-chk" data-spec="acc" checked> 0-100
+        </label>
+        <div class="trim-inputs">
+          <div class="trim-input-group">
+            <label>Range (km)</label>
+            <input type="text" class="trim-val" data-field="range_km" value="${t.range_km}">
+          </div>
+          <div class="trim-input-group">
+            <label>Battery (kWh)</label>
+            <input type="text" class="trim-val" data-field="battery_kwh" value="${t.battery_kwh}">
+          </div>
+          <div class="trim-input-group">
+            <label>0-100 (s)</label>
+            <input type="text" class="trim-val" data-field="acceleration" value="${t.acceleration}">
+          </div>
+          <div class="trim-input-group">
+            <label>DC Fast (kW)</label>
+            <input type="text" class="trim-val" data-field="dc_charging_kw" value="${t.dc_charging_kw ?? ''}">
+          </div>
+          <div class="trim-input-group" style="grid-column: span 2;">
+            <label>Architecture</label>
+            <select class="trim-val" data-field="voltage_arch" style="width:100%;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;outline:none;">
+              <option value="400" ${(v.voltage_arch ?? 400) != 800 ? 'selected' : ''}>400V — Grey</option>
+              <option value="800" ${(v.voltage_arch ?? 400) == 800 ? 'selected' : ''}>800V — Red</option>
+            </select>
+          </div>
+        </div>
+      </div>`;
+    tlist.appendChild(item);
+  });
+}
+
+function toggleTrim(header) {
+  const chk = header.querySelector('.trim-chk');
+  chk.checked = !chk.checked;
+  onTrimCheck(chk);
+}
+
+function onTrimCheck(chk) {
+  const item = chk.closest('.trim-item');
+  item.classList.toggle('checked', chk.checked);
+}
+
+function clearSlot(slotIdx) {
+  const slot  = document.getElementById(`slot-${slotIdx}`);
+  const sel   = slot.querySelector('.car-select');
+  const tlist = document.getElementById(`trimlist-${slotIdx}`);
+  sel.value = '';
+  tlist.innerHTML = '';
+  slot.classList.remove('active');
+}
+
+// ── Collect payload ──────────────────────────────────
+function collectPayload() {
+  const selected = [];
+
+  for (let i = 0; i < 5; i++) {
+    const sel = document.querySelector(`#slot-${i} .car-select`);
+    if (!sel || !sel.value) continue;
+
+    const v = vehicleData.find(x => x.id === sel.value);
+    if (!v) continue;
+
+    // arch and dc_kw now come from per-trim inputs (primary trim used as fallback)
+    const dc_kw  = v.trims[0].dc_charging_kw;
+    const arch   = v.voltage_arch ?? 400;
+
+    // Collect checked trims with their spec flags
+    const selectedTrims = [];
+    document.querySelectorAll(`#trimlist-${i} .trim-item`).forEach(item => {
+      const chk = item.querySelector('.trim-chk');
+      if (!chk.checked) return;
+      const tIdx = parseInt(item.dataset.trimIdx);
+      const t    = v.trims[tIdx];
+      const specs = item.querySelectorAll('.spec-chk');
+      const showRange   = [...specs].find(s => s.dataset.spec === 'range')?.checked ?? true;
+      const showBattery = [...specs].find(s => s.dataset.spec === 'battery')?.checked ?? true;
+      const showAcc     = [...specs].find(s => s.dataset.spec === 'acc')?.checked ?? true;
+
+      // Read editable input values (fall back to original trim data)
+      const vals = {};
+      item.querySelectorAll('.trim-val').forEach(inp => {
+        vals[inp.dataset.field] = inp.value;
+      });
+
+      selectedTrims.push({
+        name:           t.name,
+        price:          t.price,
+        range_km:       parseFloat(vals.range_km)      || t.range_km,
+        battery_kwh:    parseFloat(vals.battery_kwh)   || t.battery_kwh,
+        acceleration:   parseFloat(vals.acceleration)  || t.acceleration,
+        dc_charging_kw: vals.dc_charging_kw            || t.dc_charging_kw || dc_kw,
+        voltage_arch:   parseInt(vals.voltage_arch)    || arch,
+        show_range:     showRange,
+        show_battery:   showBattery,
+        show_acc:       showAcc,
+      });
+    });
+
+    if (selectedTrims.length === 0) continue;
+
+    // Primary trim = first selected (drives badge values)
+    const primary = selectedTrims[0];
+
+    selected.push({
+      id:              v.id,
+      brand:           v.brand,
+      model:           v.model,
+      image:           v.image,
+      width_mm:        v.dimensions.width_mm,
+      voltage_arch:    primary.voltage_arch ?? arch,
+      dc_charging_kw:  String(dc_kw),
+      // Badge values from primary trim
+      range_km:        primary.range_km,
+      battery_kwh:     primary.battery_kwh,
+      acceleration:    primary.acceleration,
+      // Badge visibility (OR across selected trims)
+      show_range:      selectedTrims.some(t => t.show_range),
+      show_battery:    selectedTrims.some(t => t.show_battery),
+      show_acc:        selectedTrims.some(t => t.show_acc),
+      // All selected trims for left-side stacking
+      trims_left:      selectedTrims.map(t => ({ name: t.name, price: t.price })),
+    });
+  }
+
+  return {
+    title:    document.getElementById('chart-title').value,
+    selected: selected,
+  };
+}
+
+// ── Render ───────────────────────────────────────────
+async function renderChart() {
+  const payload = collectPayload();
+  if (payload.selected.length === 0) { alert('Select at least one vehicle with a trim checked.'); return; }
+
+  document.getElementById('preview-placeholder').style.display = 'none';
+  document.getElementById('preview-img').style.display = 'none';
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('status-msg').textContent = '';
+  document.getElementById('btn-render').disabled = true;
+
+  try {
+    const res  = await fetch('/api/render', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    const img = document.getElementById('preview-img');
+    img.src = data.image;
+    img.style.display = 'block';
+    document.getElementById('btn-download').disabled = false;
+    document.getElementById('status-msg').textContent = `✓ Saved to: ${data.saved_to}`;
+  } catch (err) {
+    document.getElementById('status-msg').textContent = '✗ Error: ' + err.message;
+  } finally {
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btn-render').disabled = false;
+  }
+}
+
+function downloadChart() {
+  const img = document.getElementById('preview-img');
+  if (!img.src) return;
+  const a = document.createElement('a');
+  a.href = img.src; a.download = 'shortspecs_chart.png'; a.click();
+}
+</script>
+</body>
+</html>

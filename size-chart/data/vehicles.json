@@ -1,0 +1,63 @@
+[
+  {
+    "id": "tesla_model_y",
+    "brand": "TESLA",
+    "model": "MODEL Y",
+    "image": "tesla_model_y.png",
+    "voltage_arch": 400,
+    "dimensions": { "width_mm": 1920, "length_mm": 4976, "height_mm": 1668 },
+    "trims": [
+      { "name": "Long Range AWD", "price": 1999000, "range_km": 607, "battery_kwh": 75, "acceleration": 5.0, "dc_charging_kw": 250 }
+    ]
+  },
+  {
+    "id": "zeekr_7x",
+    "brand": "ZEEKR",
+    "model": "7X",
+    "image": "zeekr_7x.png",
+    "voltage_arch": 800,
+    "dimensions": { "width_mm": 1930, "length_mm": 4787, "height_mm": 1650 },
+    "trims": [
+      { "name": "Standard RWD",   "price": 1399000, "range_km": 444, "battery_kwh": 75, "acceleration": 6.0, "dc_charging_kw": 200 },
+      { "name": "Long Range RWD", "price": 1599000, "range_km": 573, "battery_kwh": 95, "acceleration": 6.0, "dc_charging_kw": 200 },
+      { "name": "Performance AWD","price": 1799000, "range_km": 484, "battery_kwh": 95, "acceleration": 3.8, "dc_charging_kw": 200 }
+    ]
+  },
+  {
+    "id": "mg_im6",
+    "brand": "MG",
+    "model": "IM6",
+    "image": "mg_im6.png",
+    "voltage_arch": 400,
+    "dimensions": { "width_mm": 1988, "length_mm": 4904, "height_mm": 1669 },
+    "trims": [
+      { "name": "Premium RWD",    "price": 1299000, "range_km": 431, "battery_kwh": 64, "acceleration": 5.9,  "dc_charging_kw": 120 },
+      { "name": "Long Range RWD", "price": 1549000, "range_km": 588, "battery_kwh": 90, "acceleration": 5.4,  "dc_charging_kw": 120 },
+      { "name": "Performance AWD","price": 1749000, "range_km": 497, "battery_kwh": 90, "acceleration": 3.46, "dc_charging_kw": 120 }
+    ]
+  },
+  {
+    "id": "xpeng_g6",
+    "brand": "XPENG",
+    "model": "G6",
+    "image": "xpeng_g6.png",
+    "voltage_arch": 800,
+    "dimensions": { "width_mm": 1920, "length_mm": 4753, "height_mm": 1650 },
+    "trims": [
+      { "name": "Standard Range",  "price": 1189000, "range_km": 416, "battery_kwh": 66, "acceleration": 6.7, "dc_charging_kw": 215 },
+      { "name": "Long Range RWD",  "price": 1349000, "range_km": 471, "battery_kwh": 87, "acceleration": 6.7, "dc_charging_kw": 270 },
+      { "name": "Performance AWD", "price": 1489000, "range_km": 451, "battery_kwh": 87, "acceleration": 4.1, "dc_charging_kw": 270 }
+    ]
+  },
+  {
+    "id": "aion_hyptec_ht",
+    "brand": "Aion",
+    "model": "HYPTEC HT",
+    "image": "aion_hyptec_ht.png",
+    "voltage_arch": 800,
+    "dimensions": { "width_mm": 1920, "length_mm": 4935, "height_mm": 1700 },
+    "trims": [
+      { "name": "620 Premium", "price": 1199000, "range_km": 486, "battery_kwh": 80, "acceleration": 5.8, "dc_charging_kw": 120 }
+    ]
+  }
+]
